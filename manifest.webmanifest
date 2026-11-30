@@ -1,0 +1,10 @@
+{
+  "name": "NetScope Network Control Center",
+  "short_name": "NetScope",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "description": "Network diagnostics and monitoring dashboard",
+  "icons": []
+}

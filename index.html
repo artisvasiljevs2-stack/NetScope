@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="NetScope — network diagnostics and monitoring dashboard.">
+<title>NetScope — Network Control Center</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--text:#e8eef8;--muted:#91a1b8;--line:#263750;--accent:#56a6ff;--accent2:#35d0c1;--good:#39c98a;--warn:#f5b84b;--bad:#ff6b78;--shadow:0 12px 32px #0003}
+[data-theme="light"]{color-scheme:light;--bg:#f2f5fa;--panel:#fff;--panel2:#eaf0f8;--text:#172338;--muted:#61718a;--line:#dce4ef;--accent:#216fe5;--accent2:#008f88;--good:#138d5a;--warn:#a86a00;--bad:#d83d50;--shadow:0 10px 28px #29466b12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.sidebar{background:var(--panel);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:24px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px}.logo{width:39px;height:39px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:white;font-weight:900;font-size:19px;box-shadow:0 7px 18px #2389db44}.brand strong{font-size:18px;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:11px}
+.nav-label{color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1.3px;padding:0 11px;margin-bottom:7px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:var(--muted);padding:11px 12px;border-radius:11px;text-align:left;display:flex;gap:12px;align-items:center;font-weight:600}.nav button:hover,.nav button.active{background:var(--panel2);color:var(--text)}.nav button.active{box-shadow:inset 3px 0 var(--accent)}.nav .ico{width:21px;text-align:center;font-size:17px}
+.sidebar-foot{margin-top:auto;border-top:1px solid var(--line);padding:15px 8px 0;color:var(--muted);font-size:12px}
+main{min-width:0;padding:26px clamp(16px,3vw,42px) 50px;max-width:1500px;width:100%;margin:auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:25px}.crumb{color:var(--muted);font-size:13px}.top-actions{display:flex;gap:9px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:9px 13px;font-weight:650}.btn:hover{border-color:var(--accent)}.btn.primary{background:var(--accent);border-color:var(--accent);color:white}.btn:disabled{opacity:.55;cursor:not-allowed}
+.page{display:none}.page.active{display:block}.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:21px}.page-head h1{font-size:clamp(25px,3vw,34px);line-height:1.15;margin:0 0 7px}.sub{color:var(--muted);margin:0}.grid{display:grid;gap:15px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);min-width:0}.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}.stat-icon{width:32px;height:32px;display:grid;place-items:center;background:var(--panel2);border-radius:10px}.stat-value{font-size:29px;font-weight:800;letter-spacing:-.7px;margin:12px 0 2px}.stat-note{font-size:12px;color:var(--muted)}
+.two{grid-template-columns:minmax(0,1.35fr) minmax(260px,.85fr)}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card h2{font-size:16px;margin:0 0 14px}.card p{color:var(--muted)}.statusline{display:flex;align-items:center;gap:10px}.dot{width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 15%,transparent)}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:color-mix(in srgb,var(--good) 15%,transparent);color:var(--good);font-weight:750}.muted{color:var(--muted)}.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.quick button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;color:var(--text);font-weight:700}.quick button span{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:3px}
+.section{margin-top:17px}.section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.section-title h2{font-size:16px;margin:0}.rows{display:grid;gap:0}.rowitem{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.rowitem:last-child{border:0}.rowitem span:first-child{color:var(--muted)}
+.big-number{font-size:clamp(38px,7vw,58px);font-weight:850;letter-spacing:-2px;line-height:1.1}.unit{font-size:16px;color:var(--muted);font-weight:600}.meter{height:9px;border-radius:9px;background:var(--panel2);overflow:hidden;margin:12px 0}.meter>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:9px;transition:width .25s}
+canvas{width:100%;height:190px;display:block}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:13px;color:var(--muted)}.field input,.field select{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text);width:100%}
+.notice{border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));background:color-mix(in srgb,var(--warn) 9%,var(--panel));border-radius:12px;padding:13px 15px;color:var(--muted);font-size:13px}.notice strong{color:var(--text)}
+.result{font-size:13px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.history-item{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.empty{padding:25px;text-align:center;color:var(--muted)}
+.mobile-menu{display:none}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 15px;border-radius:10px;box-shadow:var(--shadow);z-index:10;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+@media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{position:fixed;z-index:5;left:-270px;width:250px;transition:left .2s;box-shadow:var(--shadow)}.sidebar.open{left:0}.mobile-menu{display:inline-flex}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:560px){main{padding:16px 14px 35px}.topbar{margin-bottom:20px}.page-head{flex-direction:column}.three{grid-template-columns:1fr}.stats{gap:9px}.card{padding:15px}.stat-value{font-size:25px}.top-actions .btn .full{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="logo">N</div><div><strong>NetScope</strong><small>NETWORK CONTROL CENTER</small></div></div>
+ <div><div class="nav-label">WORKSPACE</div><nav class="nav" id="nav">
+  <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
+  <button data-page="monitor"><span class="ico">⌁</span>Live Monitor</button>
+  <button data-page="speed"><span class="ico">◉</span>Speed Test</button>
+  <button data-page="scanner"><span class="ico">⌘</span>Network Scanner</button>
+  <button data-page="ipdns"><span class="ico">◎</span>IP &amp; DNS</button>
+  <button data-page="history"><span class="ico">◷</span>History &amp; Reports</button>
+ </nav></div>
+ <div><div class="nav-label">PREFERENCES</div><nav class="nav"><button data-page="settings"><span class="ico">⚙</span>Settings</button></nav></div>
+ <div class="sidebar-foot">NetScope <span id="version">0.1.0</span><br>Web edition · Android-ready</div>
+</aside>
+<main>
+ <header class="topbar"><div style="display:flex;align-items:center;gap:11px"><button class="btn mobile-menu" id="menuBtn" aria-label="Open menu">☰</button><div class="crumb">Workspace / <strong id="crumb">Dashboard</strong></div></div><div class="top-actions"><span class="muted" id="clock"></span><button class="btn" id="themeBtn" title="Toggle theme">☼ <span class="full">Theme</span></button></div></header>
+
+ <section class="page active" id="page-dashboard">
+  <div class="page-head"><div><h1>Network overview</h1><p class="sub">Your connection at a glance.</p></div><button class="btn primary" id="refreshAll">↻ Refresh status</button></div>
+  <div class="card"><div class="statusline"><i class="dot" id="onlineDot"></i><strong id="onlineText">Checking connection…</strong><span class="pill" id="onlinePill">CHECKING</span></div><p class="muted" style="margin:8px 0 0;font-size:13px" id="connectionSummary">Browser connection information will appear here.</p></div>
+  <div class="grid stats">
+   <div class="card"><div class="stat-top">Latency <span class="stat-icon">⌁</span></div><div class="stat-value" id="dashLatency">—<span class="unit"> ms</span></div><div class="stat-note">Browser estimate / latest test</div></div>
+   <div class="card"><div class="stat-top">Download <span class="stat-icon">↓</span></div><div class="stat-value" id="dashDown">—<span class="unit"> Mbps</span></div><div class="stat-note">Run a speed test to measure</div></div>
+   <div class="card"><div class="stat-top">Upload <span class="stat-icon">↑</span></div><div class="stat-value" id="dashUp">—<span class="unit"> Mbps</span></div><div class="stat-note">Run a speed test to measure</div></div>
+   <div class="card"><div class="stat-top">Packet loss <span class="stat-icon">◌</span></div><div class="stat-value">—<span class="unit"> %</span></div><div class="stat-note">Requires native or server probe</div></div>
+  </div>
+  <div class="grid two">
+   <div class="card"><div class="section-title"><h2>Connection details</h2><span class="pill" id="typePill">UNKNOWN</span></div><div class="rows" id="connectionRows"></div></div>
+   <div class="card"><h2>Quick actions</h2><div class="quick"><button data-go="speed">◉ Speed test<span>Measure throughput</span></button><button data-go="monitor">⌁ Live monitor<span>Track availability</span></button><button data-go="ipdns">◎ IP &amp; DNS<span>Inspect network details</span></button><button data-go="scanner">⌘ Network scanner<span>Local network limits</span></button></div></div>
+  </div>
+  <div class="section card"><div class="section-title"><h2>Recent activity</h2><button class="btn" data-go="history">View history</button></div><div id="recentActivity" class="result">No tests yet. Start a diagnostic to see activity here.</div></div>
+ </section>
+
+ <section class="page" id="page-monitor">
+  <div class="page-head"><div><h1>Live Monitor</h1><p class="sub">Periodically checks whether the internet is reachable from this browser.</p></div><button class="btn primary" id="monitorToggle">Start monitoring</button></div>
+  <div class="grid stats">
+   <div class="card"><div class="stat-top">Reachability</div><div class="stat-value" id="monStatus">—</div><div class="stat-note">Latest connectivity check</div></div>
+   <div class="card"><div class="stat-top">Response time</div><div class="stat-value" id="monLatency">—<span class="unit"> ms</span></div><div class="stat-note">Best-effort browser request</div></div>
+   <div class="card"><div class="stat-top">Checks</div><div class="stat-value" id="monChecks">0</div><div class="stat-note">Since monitoring started</div></div>
+   <div class="card"><div class="stat-top">Failures</div><div class="stat-value" id="monFails">0</div><div class="stat-note">Failed requests</div></div>
+  </div>
+  <div class="card"><h2>Response-time trend</h2><canvas id="monitorChart" width="900" height="250"></canvas><div class="result" id="monitorMessage">Monitoring is stopped.</div></div>
+  <div class="notice section">Browser checks are not ICMP ping. Background tabs may be throttled by Android, and a successful request only confirms access to the selected test endpoint.</div>
+ </section>
+
+ <section class="page" id="page-speed">
+  <div class="page-head"><div><h1>Speed Test</h1><p class="sub">Estimate download and upload throughput using a public test endpoint.</p></div></div>
+  <div class="grid two">
+   <div class="card" style="text-align:center;padding:26px"><div class="muted">DOWNLOAD</div><div class="big-number" id="speedDown">—</div><div class="unit">Mbps</div><div class="meter"><i id="downBar"></i></div><div class="muted" style="margin-top:20px">UPLOAD</div><div class="big-number" id="speedUp">—</div><div class="unit">Mbps</div><div class="meter"><i id="upBar"></i></div><button class="btn primary" id="runSpeed" style="margin-top:18px;width:100%">▶ Start speed test</button><p class="result" id="speedStatus">Test uses data transfer. Wi-Fi/mobile data charges may apply.</p></div>
+   <div class="card"><h2>Test information</h2><div class="rows"><div class="rowitem"><span>Method</span><strong>HTTP transfer timing</strong></div><div class="rowitem"><span>Download sample</span><strong>~5 MB</strong></div><div class="rowitem"><span>Upload sample</span><strong>~1 MB</strong></div><div class="rowitem"><span>Accuracy</span><strong>Indicative</strong></div></div><div class="notice" style="margin-top:15px">Results depend on endpoint, server load, browser limits and network conditions. This is not a certified ISP speed test.</div></div>
+  </div>
+ </section>
+
+ <section class="page" id="page-scanner">
+  <div class="page-head"><div><h1>Network Scanner</h1><p class="sub">Local network discovery status and available browser information.</p></div></div>
+  <div class="card"><div class="statusline"><span class="stat-icon">⌘</span><strong>Browser scanner capability</strong><span class="pill" style="background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn)">LIMITED</span></div><p>A normal website cannot scan arbitrary local IP addresses, send raw ICMP packets, or enumerate every device connected to your Wi-Fi. Browsers intentionally restrict these capabilities.</p><div class="rows"><div class="rowitem"><span>Current device connection</span><strong id="scanType">Checking…</strong></div><div class="rowitem"><span>Browser online flag</span><strong id="scanOnline">—</strong></div><div class="rowitem"><span>Local device discovery</span><strong>Native Android module required</strong></div></div></div>
+  <div class="notice section"><strong>Planned native feature:</strong> an opt-in scanner for a network you own or are authorized to inspect. Android permissions and network restrictions will be handled explicitly. No silent background scanning.</div>
+ </section>
+
+ <section class="page" id="page-ipdns">
+  <div class="page-head"><div><h1>IP &amp; DNS</h1><p class="sub">Look up public IP information and query DNS-over-HTTPS.</p></div><button class="btn primary" id="refreshIp">Refresh information</button></div>
+  <div class="grid two">
+   <div class="card"><h2>Public IP address</h2><div class="big-number" style="font-size:clamp(23px,4vw,36px)" id="publicIp">Not loaded</div><p class="result" id="ipStatus">Tap refresh to query the IP service.</p></div>
+   <div class="card"><h2>DNS lookup</h2><div class="field"><label for="dnsDomain">Domain name</label><input id="dnsDomain" value="example.com" autocomplete="off"></div><div class="field"><label for="dnsType">Record type</label><select id="dnsType"><option>A</option><option>AAAA</option><option>MX</option><option>TXT</option><option>NS</option><option>CNAME</option></select></div><button class="btn primary" id="dnsLookup">Resolve DNS</button><div class="result" id="dnsResult" style="margin-top:13px">No lookup performed.</div></div>
+  </div>
+  <div class="notice section">Public IP lookup sends a request to a third-party service. DNS lookup uses Google Public DNS over HTTPS. Do not enter private or sensitive domain names if you do not want them sent to that service.</div>
+ </section>
+
+ <section class="page" id="page-history">
+  <div class="page-head"><div><h1>History &amp; Reports</h1><p class="sub">Results saved locally in this browser.</p></div><div style="display:flex;gap:8px"><button class="btn" id="exportHistory">Export JSON</button><button class="btn" id="clearHistory">Clear</button></div></div>
+  <div class="card"><div id="historyList" class="empty">No saved results yet.</div></div>
+ </section>
+
+ <section class="page" id="page-settings">
+  <div class="page-head"><div><h1>Settings</h1><p class="sub">Personalize your NetScope experience.</p></div></div>
+  <div class="card"><h2>Appearance</h2><div class="field"><label for="themeSelect">Color theme</label><select id="themeSelect"><option value="system">System default</option><option value="dark">Dark</option><option value="light">Light</option></select></div><p class="muted" style="font-size:13px">System default follows your device preference. You can also switch quickly from the top bar.</p></div>
+  <div class="card section"><h2>Data &amp; privacy</h2><div class="rows"><div class="rowitem"><span>Saved history</span><strong>Stored on this device/browser</strong></div><div class="rowitem"><span>External services</span><strong>Used for IP, DNS and speed tests</strong></div><div class="rowitem"><span>Background monitoring</span><strong>Only while page remains active</strong></div></div></div>
+  <div class="card section"><h2>About</h2><div class="rows"><div class="rowitem"><span>Application</span><strong>NetScope</strong></div><div class="rowitem"><span>Version</span><strong>0.1.0</strong></div><div class="rowitem"><span>Build</span><strong>Web edition</strong></div></div></div>
+ </section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const state={history:JSON.parse(localStorage.getItem('ns-history')||'[]'),monitoring:false,timer:null,checks:0,fails:0,points:[],lastLatency:null,down:null,up:null};
+const labels={dashboard:'Dashboard',monitor:'Live Monitor',speed:'Speed Test',scanner:'Network Scanner',ipdns:'IP & DNS',history:'History & Reports',settings:'Settings'};
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300)}
+function navigate(page){$$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));$$('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('#crumb').textContent=labels[page]||page;$('#sidebar').classList.remove('open');if(page==='history')renderHistory();if(page==='scanner')updateConnection()}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)navigate(b.dataset.page)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)navigate(b.dataset.go)});
+$('#menuBtn').onclick=()=>$('#sidebar').classList.toggle('open');
+function setTheme(mode){const actual=mode==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):mode;document.documentElement.dataset.theme=actual;localStorage.setItem('ns-theme-pref',mode);$('#themeSelect').value=mode}
+let pref=localStorage.getItem('ns-theme-pref')||'system';setTheme(pref);
+$('#themeSelect').onchange=e=>setTheme(e.target.value);
+$('#themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',()=>{if((localStorage.getItem('ns-theme-pref')||'system')==='system')setTheme('system')});
+function conn(){return navigator.connection||navigator.mozConnection||navigator.webkitConnection}
+function updateConnection(){const c=conn(),online=navigator.onLine;$('#onlineText').textContent=online?'Internet connection available':'Browser reports offline';$('#onlinePill').textContent=online?'ONLINE':'OFFLINE';$('#onlinePill').style.color=online?'var(--good)':'var(--bad)';$('#onlineDot').style.background=online?'var(--good)':'var(--bad)';$('#connectionSummary').textContent=c?`Connection type: ${c.type||'unknown'} · Effective type: ${c.effectiveType||'unknown'}`:'Connection details are restricted by this browser.';$('#typePill').textContent=(c?.effectiveType||c?.type||'UNKNOWN').toUpperCase();$('#scanType').textContent=c?.effectiveType||c?.type||'Not exposed by browser';$('#scanOnline').textContent=online?'Online':'Offline';
+const rows=[['Browser online flag',online?'Yes':'No'],['Connection type',c?.type||'Not exposed'],['Effective type',c?.effectiveType||'Not exposed'],['Estimated downlink',c?.downlink?c.downlink+' Mbps':'Not exposed'],['Estimated RTT',c?.rtt?c.rtt+' ms':'Not exposed'],['Save data mode',c?.saveData?'Enabled':'Not enabled / unknown']];$('#connectionRows').innerHTML=rows.map(([a,b])=>`<div class="rowitem"><span>${a}</span><strong>${b}</strong></div>`).join('')}
+window.addEventListener('online',updateConnection);window.addEventListener('offline',updateConnection);conn()?.addEventListener?.('change',updateConnection);
+function save(type,data){const item={id:Date.now(),time:new Date().toISOString(),type,...data};state.history.unshift(item);state.history=state.history.slice(0,100);localStorage.setItem('ns-history',JSON.stringify(state.history));renderRecent()}
+function renderRecent(){const el=$('#recentActivity');el.innerHTML=state.history.length?state.history.slice(0,3).map(x=>`<div class="history-item"><span>${x.type}</span><strong>${new Date(x.time).toLocaleString()}</strong></div>`).join(''):'No tests yet. Start a diagnostic to see activity here.'}
+function renderHistory(){const el=$('#historyList');if(!state.history.length){el.className='empty';el.textContent='No saved results yet.';return}el.className='';el.innerHTML=state.history.map(x=>`<div class="history-item"><div><strong>${x.type}</strong><div class="muted" style="font-size:12px">${new Date(x.time).toLocaleString()}</div></div><div style="text-align:right">${x.latency!=null?x.latency+' ms':x.download!=null?x.download+' Mbps down':''}</div></div>`).join('')}
+function drawChart(canvasId,points){const c=$(canvasId),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);const styles=getComputedStyle(document.documentElement),line=styles.getPropertyValue('--line'),accent=styles.getPropertyValue('--accent');ctx.strokeStyle=line;ctx.lineWidth=1;for(let i=1;i<=4;i++){let y=i*h/5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}if(!points.length)return;const vals=points.map(p=>p==null?0:p),max=Math.max(100,...vals)*1.15;ctx.strokeStyle=accent;ctx.lineWidth=3;ctx.beginPath();vals.forEach((v,i)=>{const x=points.length===1?w/2:i*w/(points.length-1),y=h-15-(v/max)*(h-30);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
+async function checkReachability(){const start=performance.now();try{await fetch('https://www.gstatic.com/generate_204?ns='+Date.now(),{mode:'no-cors',cache:'no-store',signal:AbortSignal.timeout(7000)});return {ok:true,latency:Math.round(performance.now()-start)}}catch(e){return {ok:false,latency:null}}}
+async function refresh(){updateConnection();const r=await checkReachability();if(r.ok){state.lastLatency=r.latency;$('#dashLatency').innerHTML=r.latency+'<span class="unit"> ms</span>'}else $('#dashLatency').innerHTML='—<span class="unit"> ms</span>';toast(r.ok?'Connectivity check completed':'Could not reach test endpoint')}
+$('#refreshAll').onclick=refresh;
+async function monitorTick(){const r=await checkReachability();state.checks++;if(!r.ok)state.fails++;state.points.push(r.latency);state.points=state.points.slice(-30);$('#monStatus').textContent=r.ok?'Online':'No response';$('#monLatency').innerHTML=(r.latency??'—')+'<span class="unit"> ms</span>';$('#monChecks').textContent=state.checks;$('#monFails').textContent=state.fails;$('#monitorMessage').textContent=`Last check: ${new Date().toLocaleTimeString()} · ${r.ok?'reachable':'request failed'}`;drawChart('#monitorChart',state.points);if(r.ok){state.lastLatency=r.latency;$('#dashLatency').innerHTML=r.latency+'<span class="unit"> ms</span>'}}
+$('#monitorToggle').onclick=()=>{if(state.monitoring){clearInterval(state.timer);state.monitoring=false;$('#monitorToggle').textContent='Start monitoring';$('#monitorMessage').textContent='Monitoring stopped.'}else{state.monitoring=true;state.checks=0;state.fails=0;state.points=[];$('#monitorToggle').textContent='Stop monitoring';monitorTick();state.timer=setInterval(monitorTick,5000)}};
+async function downloadTest(){const url='https://speed.cloudflare.com/__down?bytes=5000000&ns='+Date.now(),start=performance.now();const res=await fetch(url,{cache:'no-store'});if(!res.ok)throw Error('Download endpoint returned '+res.status);const blob=await res.blob();const sec=(performance.now()-start)/1000;return (blob.size*8/sec/1e6)}
+async function uploadTest(){const data=new Uint8Array(1000000);crypto.getRandomValues(data.subarray(0,65536));for(let i=65536;i<data.length;i+=65536)data.set(data.subarray(0,Math.min(65536,data.length-i)),i);const start=performance.now();const res=await fetch('https://speed.cloudflare.com/__up?ns='+Date.now(),{method:'POST',body:data,cache:'no-store'});if(!res.ok)throw Error('Upload endpoint returned '+res.status);await res.arrayBuffer();const sec=(performance.now()-start)/1000;return data.length*8/sec/1e6}
+$('#runSpeed').onclick=async()=>{const b=$('#runSpeed');b.disabled=true;b.textContent='Testing…';$('#speedStatus').textContent='Measuring download…';try{const d=await downloadTest();state.down=+d.toFixed(2);$('#speedDown').textContent=state.down.toFixed(2);$('#downBar').style.width=Math.min(100,d/300*100)+'%';$('#dashDown').innerHTML=state.down.toFixed(2)+'<span class="unit"> Mbps</span>';$('#speedStatus').textContent='Measuring upload…';const u=await uploadTest();state.up=+u.toFixed(2);$('#speedUp').textContent=state.up.toFixed(2);$('#upBar').style.width=Math.min(100,u/100*100)+'%';$('#dashUp').innerHTML=state.up.toFixed(2)+'<span class="unit"> Mbps</span>';save('Speed test',{download:state.down,upload:state.up});$('#speedStatus').textContent='Test completed. Results are indicative.'}catch(e){$('#speedStatus').textContent='Test failed: '+e.message+'. The endpoint may be blocked or unavailable.'}finally{b.disabled=false;b.textContent='▶ Start speed test'}};
+$('#refreshIp').onclick=async()=>{const ip=$('#publicIp'),st=$('#ipStatus');ip.textContent='Loading…';try{const r=await fetch('https://api.ipify.org?format=json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();ip.textContent=j.ip;st.textContent='Retrieved from api.ipify.org · '+new Date().toLocaleTimeString();save('Public IP lookup',{})}catch(e){ip.textContent='Unavailable';st.textContent='Could not retrieve public IP: '+e.message}};
+$('#dnsLookup').onclick=async()=>{const domain=$('#dnsDomain').value.trim(),type=$('#dnsType').value,out=$('#dnsResult');if(!/^(?=.{1,253}$)([a-zA-Z0-9_*-]+\\.)*[a-zA-Z0-9_-]+$/.test(domain)){out.textContent='Enter a valid domain name.';return}out.textContent='Resolving…';try{const url=`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=${type}`;const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();out.textContent=`Status: ${j.Status===0?'NOERROR':j.Status}\\nQuestion: ${domain} (${type})\\n`+(j.Answer||[]).map(a=>`${a.name}  TTL ${a.TTL}  ${a.data}`).join('\\n')||'No answer records returned.';save('DNS lookup',{domain,type})}catch(e){out.textContent='DNS query failed: '+e.message}};
+$('#exportHistory').onclick=()=>{const blob=new Blob([JSON.stringify(state.history,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='netscope-report.json';a.click();URL.revokeObjectURL(a.href)};
+$('#clearHistory').onclick=()=>{if(confirm('Clear all locally saved NetScope history?')){state.history=[];localStorage.removeItem('ns-history');renderHistory();renderRecent();toast('History cleared')}};
+function tick(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+tick();setInterval(tick,30000);updateConnection();renderRecent();refresh();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
